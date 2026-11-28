@@ -18,15 +18,20 @@ from dotenv import load_dotenv
 HARD_REFUND_CEILING = Decimal("50.00")
 MAX_STEPS_CAP = 10
 
+# Bounds on a single model call. One retry keeps the worst case at twice the
+# timeout, and the run deadline sits on top of that.
+LLM_MAX_RETRIES = 1
+MAX_OUTPUT_TOKENS = 16000
+
 DEFAULT_PROVIDER = "anthropic"
 DEFAULT_MODEL = "claude-opus-5-5"
+DEFAULT_EFFORT = "medium"
 DEFAULT_LLM_TIMEOUT_SECONDS = 30.0
 DEFAULT_RUN_DEADLINE_SECONDS = 90.0
 
 # Which environment variable holds the key for each provider.
 API_KEY_ENV = {
     "anthropic": "ANTHROPIC_API_KEY",
-    "openai": "OPENAI_API_KEY",
 }
 
 
@@ -40,6 +45,9 @@ class Settings:
     model: str
     llm_timeout_seconds: float
     run_deadline_seconds: float
+    # How hard the model thinks. Empty means "don't send it", for models that
+    # have no such setting.
+    effort: str = DEFAULT_EFFORT
     # repr=False keeps the key out of logs and tracebacks.
     api_key: str | None = field(default=None, repr=False)
 
@@ -83,5 +91,6 @@ def load_settings() -> Settings:
         run_deadline_seconds=_positive_float(
             "RUN_DEADLINE_SECONDS", DEFAULT_RUN_DEADLINE_SECONDS
         ),
+        effort=os.environ.get("LLM_EFFORT", DEFAULT_EFFORT).strip().lower(),
         api_key=os.environ.get(API_KEY_ENV[provider]) or None,
     )
