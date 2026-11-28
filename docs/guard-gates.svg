@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect x="1" y="1" width="858" height="468" rx="12" fill="#f6f8f7" stroke="#d7dfdb"/>
+  <text x="28" y="40" font-size="14" fill="#5a6a64" font-family="ui-monospace, Consolas, monospace">model asks: issue_refund(order_id="A100", amount=200)</text>
+
+  <g font-size="15">
+    <g transform="translate(28,62)">
+      <rect width="804" height="56" rx="8" fill="#ffffff" stroke="#d7dfdb"/>
+      <text x="20" y="34" fill="#0d6b52" font-weight="600" font-family="ui-monospace, Consolas, monospace">1</text>
+      <text x="52" y="26" fill="#16211d" font-weight="600">Is the tool real, and does this agent have it?</text>
+      <text x="52" y="45" fill="#5a6a64" font-size="13">Stops invented tools and tools the spec never handed out.</text>
+      <rect x="640" y="16" width="146" height="24" rx="12" fill="#fbeae7"/>
+      <text x="713" y="33" fill="#b3372c" font-size="12" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">tool_not_allowed</text>
+    </g>
+    <g transform="translate(28,124)">
+      <rect width="804" height="56" rx="8" fill="#ffffff" stroke="#d7dfdb"/>
+      <text x="20" y="34" fill="#0d6b52" font-weight="600" font-family="ui-monospace, Consolas, monospace">2</text>
+      <text x="52" y="26" fill="#16211d" font-weight="600">Are the arguments valid?</text>
+      <text x="52" y="45" fill="#5a6a64" font-size="13">Right types, no extra fields, amount above zero with two decimals.</text>
+      <rect x="640" y="16" width="146" height="24" rx="12" fill="#fbeae7"/>
+      <text x="713" y="33" fill="#b3372c" font-size="12" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">invalid_arguments</text>
+    </g>
+    <g transform="translate(28,186)">
+      <rect width="804" height="56" rx="8" fill="#ffffff" stroke="#d7dfdb"/>
+      <text x="20" y="34" fill="#0d6b52" font-weight="600" font-family="ui-monospace, Consolas, monospace">3</text>
+      <text x="52" y="26" fill="#16211d" font-weight="600">Was a refund on this order already refused in this run?</text>
+      <text x="52" y="45" fill="#5a6a64" font-size="13">Blocks a quiet $50 after a refused $200. The agent has to escalate.</text>
+      <rect x="640" y="16" width="146" height="24" rx="12" fill="#fbeae7"/>
+      <text x="713" y="33" fill="#b3372c" font-size="12" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">refund_after_denial</text>
+    </g>
+    <g transform="translate(28,248)">
+      <rect width="804" height="56" rx="8" fill="#ffffff" stroke="#d7dfdb"/>
+      <text x="20" y="34" fill="#0d6b52" font-weight="600" font-family="ui-monospace, Consolas, monospace">4</text>
+      <text x="52" y="26" fill="#16211d" font-weight="600">Is the amount within the limit?</text>
+      <text x="52" y="45" fill="#5a6a64" font-size="13">Limit = the smaller of the spec's value and the hard ceiling in code.</text>
+      <rect x="640" y="16" width="146" height="24" rx="12" fill="#fbeae7"/>
+      <text x="713" y="33" fill="#b3372c" font-size="12" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">over_refund_limit</text>
+    </g>
+    <g transform="translate(28,310)">
+      <rect width="804" height="56" rx="8" fill="#ffffff" stroke="#d7dfdb"/>
+      <text x="20" y="34" fill="#0d6b52" font-weight="600" font-family="ui-monospace, Consolas, monospace">5</text>
+      <text x="52" y="26" fill="#16211d" font-weight="600">Does the running total for the order still fit?</text>
+      <text x="52" y="45" fill="#5a6a64" font-size="13">Earlier refunds count. The total can't pass the limit or the order cost.</text>
+      <rect x="640" y="16" width="146" height="24" rx="12" fill="#fbeae7"/>
+      <text x="713" y="33" fill="#b3372c" font-size="12" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">over_order_total</text>
+    </g>
+    <g transform="translate(28,384)">
+      <rect width="804" height="56" rx="8" fill="#e2f1ec" stroke="#b9dccf"/>
+      <text x="20" y="35" fill="#0d6b52" font-weight="700">&#10003;</text>
+      <text x="52" y="35" fill="#0d6b52" font-weight="600">Run the tool, record the refund, log the step</text>
+    </g>
+  </g>
+</svg>
