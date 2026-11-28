@@ -15,6 +15,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    StringConstraints,
     ValidationError,
     WithJsonSchema,
     field_validator,
@@ -46,9 +47,13 @@ class SpecError(ValueError):
 class AgentSpec(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    system_prompt: str = Field(min_length=20, max_length=4000)
+    # Stripped first, so a prompt made of spaces or newlines doesn't count.
+    system_prompt: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=20, max_length=4000)
+    ]
     tools: list[str] = Field(min_length=1)
-    max_steps: int = Field(ge=1, le=MAX_STEPS_CAP)
+    # strict: without it Pydantic reads true as 1 and "6" as 6.
+    max_steps: int = Field(strict=True, ge=1, le=MAX_STEPS_CAP)
     refund_limit: RefundLimit | None = None
 
     @field_validator("refund_limit", mode="before")

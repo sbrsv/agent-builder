@@ -68,9 +68,19 @@ def test_refund_tool_without_a_limit_is_rejected():
     assert "refund_limit is required" in problems_for(spec)
 
 
-@pytest.mark.parametrize("steps", [0, -1, 11, 1000, 2.5, "many"])
+@pytest.mark.parametrize("steps", [0, -1, 11, 1000, 2.5, "many", True, "6", 6.0])
 def test_step_counts_outside_the_cap_are_rejected(steps):
     assert "max_steps" in problems_for(good_spec(max_steps=steps))
+
+
+@pytest.mark.parametrize("prompt", ["", " " * 40, "\n" * 30, "   too short   "])
+def test_blank_or_tiny_prompts_are_rejected(prompt):
+    assert "system_prompt" in problems_for(good_spec(system_prompt=prompt))
+
+
+def test_prompt_is_stored_without_surrounding_whitespace():
+    spec = validate_spec(good_spec(system_prompt="\n  You answer questions about orders.  \n"))
+    assert spec.system_prompt == "You answer questions about orders."
 
 
 def test_extra_fields_are_rejected():
