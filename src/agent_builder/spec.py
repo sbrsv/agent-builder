@@ -12,6 +12,7 @@ from decimal import Decimal
 from typing import Annotated, Any
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -23,6 +24,7 @@ from pydantic import (
 )
 
 from agent_builder.config import HARD_REFUND_CEILING, MAX_STEPS_CAP
+from agent_builder.money import to_cents
 from agent_builder.tools.registry import get_tool, tool_names
 
 REFUND_TOOL = "issue_refund"
@@ -30,6 +32,7 @@ REFUND_TOOL = "issue_refund"
 RefundLimit = Annotated[
     Decimal,
     Field(gt=0, le=HARD_REFUND_CEILING, max_digits=10, decimal_places=2),
+    AfterValidator(to_cents),
     WithJsonSchema(
         {"type": "number", "description": "Most the agent may refund on one order, in dollars."}
     ),

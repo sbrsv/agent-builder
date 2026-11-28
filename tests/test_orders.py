@@ -16,7 +16,7 @@ def test_get_order_returns_the_order_without_the_email():
 
     assert result["status"] == "delivered"
     assert result["total"] == "240.00"
-    assert result["refunded_so_far"] == "0"
+    assert result["refunded_so_far"] == "0.00"
     assert "customer_email" not in result
 
 

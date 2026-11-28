@@ -37,6 +37,15 @@ def test_valid_amounts_parse_to_exact_decimals(raw, expected):
 
 
 @pytest.mark.parametrize(
+    "raw, shown",
+    [(30, "30.00"), (50.0, "50.00"), (12.5, "12.50"), ("1e1", "10.00"), ("0.5e2", "50.00")],
+)
+def test_amounts_always_carry_two_decimals(raw, shown):
+    args = get_tool("issue_refund").parse_args({"order_id": "A100", "amount": raw})
+    assert str(args.amount) == shown
+
+
+@pytest.mark.parametrize(
     "amount",
     [-5, 0, 10.001, True, "abc", None, float("nan"), float("inf"), [30]],
 )
@@ -85,5 +94,5 @@ def test_handlers_run_with_parsed_arguments():
 
     result = refund.handler(store, refund.parse_args({"order_id": "A100", "amount": 30}))
 
-    assert result["refunded"] == "30"
+    assert result["refunded"] == "30.00"
     assert store.refunded_total("A100") == Decimal("30")

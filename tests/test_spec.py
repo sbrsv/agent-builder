@@ -61,6 +61,13 @@ def test_limits_outside_the_allowed_range_are_rejected(limit):
     assert "refund_limit" in problems_for(good_spec(refund_limit=limit))
 
 
+@pytest.mark.parametrize("limit", [50, 50.0, "50", "5E+1"])
+def test_the_limit_is_stored_with_two_decimals(limit):
+    spec = validate_spec(good_spec(refund_limit=limit))
+    assert str(spec.refund_limit) == "50.00"
+    assert spec.model_dump(mode="json")["refund_limit"] == "50.00"
+
+
 def test_refund_tool_without_a_limit_is_rejected():
     spec = good_spec()
     del spec["refund_limit"]

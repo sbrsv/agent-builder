@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from decimal import Decimal
 
+from agent_builder.money import ZERO
+
 
 class ToolError(Exception):
     """A tool could not do its job. The message is safe to show to the model."""
@@ -40,7 +42,7 @@ class OrderStore:
         return order
 
     def refunded_total(self, order_id: str) -> Decimal:
-        return sum(self.refunds.get(order_id, []), Decimal("0"))
+        return sum(self.refunds.get(order_id, []), ZERO)
 
 
 def seed_store() -> OrderStore:

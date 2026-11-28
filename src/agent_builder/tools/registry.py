@@ -14,6 +14,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Callable
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -22,6 +23,7 @@ from pydantic import (
     field_validator,
 )
 
+from agent_builder.money import to_cents
 from agent_builder.tools import orders
 from agent_builder.tools.orders import OrderStore
 
@@ -44,6 +46,7 @@ OrderId = Annotated[
 Amount = Annotated[
     Decimal,
     Field(gt=0, max_digits=10, decimal_places=2),
+    AfterValidator(to_cents),
     WithJsonSchema({"type": "number", "description": "Refund amount in dollars, above zero."}),
 ]
 
