@@ -9,9 +9,9 @@ Work in progress. Setup, design notes and the scenario output will be added here
 | | |
 |---|---|
 | Started | 28 Nov 2026, 10:10 |
-| Time used | 1 h 31 min of a 2-3 h budget |
-| Done | Config, mock tools, tool registry, spec validation, model adapter, spec builder, policy guard with the refund ceiling |
-| Checked against the real API | Spec building and a tool-calling turn both work |
-| Next | Runner loop with step limit and deadline |
-| Not started | Trace logging, scenarios |
-| Tests | 141 passing, no network needed |
+| Time used | 1 h 44 min of a 2-3 h budget |
+| Done | Config, mock tools, tool registry, spec validation, model adapter, spec builder, policy guard with the refund ceiling, runner loop |
+| Checked against the real API | All three scenarios: order status, $30 refund, $200 refund |
+| Next | Trace logging, then the scenario script |
+| Not started | Bonus, final README |
+| Tests | 157 passing, no network needed |
