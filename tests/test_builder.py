@@ -38,6 +38,7 @@ def test_the_model_is_told_which_tools_exist_and_what_the_ceiling_is():
     for name in ("get_order", "issue_refund", "escalate_to_human"):
         assert name in sent["system"]
     assert "50.00" in sent["system"]
+    assert "plain text" in sent["system"]
     assert REQUEST in sent["prompt"]
     assert "refund_limit" in sent["schema"]["properties"]
 
