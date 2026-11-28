@@ -90,6 +90,25 @@ def test_prompt_is_stored_without_surrounding_whitespace():
     assert spec.system_prompt == "You answer questions about orders."
 
 
+def test_unsupported_defaults_to_empty_and_keeps_what_the_builder_lists():
+    assert validate_spec(good_spec()).unsupported == []
+
+    spec = validate_spec(good_spec(unsupported=["  cancel orders ", "text customers"]))
+    assert spec.unsupported == ["cancel orders", "text customers"]
+
+
+@pytest.mark.parametrize("unsupported", [[""], ["  "], ["x" * 201], ["item"] * 11, "cancel", [7]])
+def test_malformed_unsupported_lists_are_rejected(unsupported):
+    assert "unsupported" in problems_for(good_spec(unsupported=unsupported))
+
+
+def test_listing_something_as_unsupported_does_not_make_it_a_tool():
+    problems = problems_for(
+        good_spec(tools=["get_order", "cancel_order"], unsupported=["cancel orders"])
+    )
+    assert "unknown tools: cancel_order" in problems
+
+
 def test_extra_fields_are_rejected():
     assert "is_admin" in problems_for(good_spec(is_admin=True))
 

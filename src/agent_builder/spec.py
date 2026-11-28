@@ -58,6 +58,11 @@ class AgentSpec(BaseModel):
     # strict: without it Pydantic reads true as 1 and "6" as 6.
     max_steps: int = Field(strict=True, ge=1, le=MAX_STEPS_CAP)
     refund_limit: RefundLimit | None = None
+    # Things the request asked for that no tool in the registry can do. The
+    # builder lists them here and must not invent a tool to cover them.
+    unsupported: list[
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
+    ] = Field(default_factory=list, max_length=10)
 
     @field_validator("refund_limit", mode="before")
     @classmethod

@@ -137,7 +137,13 @@ def test_structured_asks_for_a_json_schema_and_returns_the_text():
     fmt = sdk.sent["output_config"]["format"]
     assert fmt["type"] == "json_schema"
     assert sdk.sent["output_config"]["effort"] == "medium"
-    assert set(fmt["schema"]["required"]) == {"system_prompt", "tools", "max_steps", "refund_limit"}
+    assert set(fmt["schema"]["required"]) == {
+        "system_prompt",
+        "tools",
+        "max_steps",
+        "refund_limit",
+        "unsupported",
+    }
 
 
 @pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens"])

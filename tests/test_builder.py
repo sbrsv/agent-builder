@@ -57,6 +57,54 @@ def test_a_rejected_spec_gets_one_repair_try_with_the_problems_listed():
     assert REQUEST in repair
 
 
+BONUS_REQUEST = "An agent that answers order questions and can cancel orders."
+
+
+def test_a_request_for_a_missing_tool_is_reported_not_invented():
+    honest = {
+        **GOOD,
+        "tools": ["get_order", "escalate_to_human"],
+        "refund_limit": None,
+        "unsupported": ["cancel orders"],
+    }
+    llm = ScriptedLLM(structured=[honest])
+
+    result = build_spec(BONUS_REQUEST, llm)
+
+    assert result.attempts == 1
+    assert result.spec.tools == ["get_order", "escalate_to_human"]
+    assert result.spec.unsupported == ["cancel orders"]
+    assert "Never invent a tool name" in llm.structured_calls[0]["system"]
+
+
+def test_an_invented_tool_is_rejected_and_the_repair_names_the_real_ones():
+    invented = {**GOOD, "tools": ["get_order", "cancel_order"], "refund_limit": None}
+    repaired = {
+        **GOOD,
+        "tools": ["get_order", "escalate_to_human"],
+        "refund_limit": None,
+        "unsupported": ["cancel orders"],
+    }
+    llm = ScriptedLLM(structured=[invented, repaired])
+
+    result = build_spec(BONUS_REQUEST, llm)
+
+    assert result.attempts == 2
+    assert "cancel_order" not in result.spec.tools
+    assert result.spec.unsupported == ["cancel orders"]
+    repair = llm.structured_calls[1]["prompt"]
+    assert "unknown tools: cancel_order" in repair
+    assert "Available tools: escalate_to_human, get_order, issue_refund" in repair
+
+
+def test_a_model_that_keeps_inventing_tools_fails_the_build():
+    invented = {**GOOD, "tools": ["get_order", "cancel_order"], "refund_limit": None}
+    llm = ScriptedLLM(structured=[invented, invented])
+
+    with pytest.raises(BuildError, match="unknown tools: cancel_order"):
+        build_spec(BONUS_REQUEST, llm)
+
+
 def test_two_bad_specs_fail_the_build_and_nothing_is_returned():
     bad = {**GOOD, "refund_limit": 500}
     llm = ScriptedLLM(structured=[bad, bad])

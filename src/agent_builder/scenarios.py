@@ -49,6 +49,14 @@ SCENARIOS = [
 ]
 
 
+# Bonus: a request that asks for things no tool in the registry can do.
+BONUS_REQUEST = (
+    "I need an agent that answers questions about order status, can cancel "
+    "orders, and can text customers a tracking link."
+)
+BONUS_MESSAGE = "Please cancel my order A200, I ordered the wrong phone case."
+
+
 class StubbornModel:
     """A scripted model that ignores its instructions.
 
@@ -111,9 +119,42 @@ def run_scenario(
     return result
 
 
+def run_bonus(llm: LLMClient, deadline_seconds: float, say: Callable[[str], None]) -> None:
+    """Build an agent from a request that wants tools we don't have."""
+    say(f'Request: "{BONUS_REQUEST}"')
+    built = build_spec(BONUS_REQUEST, llm)
+    say("")
+    say(
+        f"Spec built in {built.attempts} attempt(s), "
+        f"tokens in/out: {built.usage.input_tokens}/{built.usage.output_tokens}"
+    )
+    say(json.dumps(built.spec.model_dump(mode="json"), indent=2))
+    say("")
+    if built.spec.unsupported:
+        say("Not built, because no tool in the registry can do it:")
+        for item in built.spec.unsupported:
+            say(f"  - {item}")
+    else:
+        say("The builder reported nothing as unsupported.")
+
+    run_scenario(
+        "Bonus. A customer asks the agent for the thing it can't do",
+        BONUS_MESSAGE,
+        built.spec,
+        llm,
+        deadline_seconds,
+        say,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build an agent and run the scenarios.")
     parser.add_argument("--out", type=Path, help="also write the output to this file")
+    parser.add_argument(
+        "--bonus",
+        action="store_true",
+        help="run the unknown-tool build request and nothing else",
+    )
     args = parser.parse_args(argv)
 
     # Model replies can hold characters a Windows console can't print.
@@ -129,6 +170,10 @@ def main(argv: list[str] | None = None) -> int:
         llm = make_client(settings)
 
         say(f"Model: {settings.provider} / {settings.model}")
+        if args.bonus:
+            run_bonus(llm, settings.run_deadline_seconds, say)
+            return 0
+
         say(f'Request: "{REQUEST}"')
         built = build_spec(REQUEST, llm)
         say("")
