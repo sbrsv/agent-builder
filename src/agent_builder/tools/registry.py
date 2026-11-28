@@ -13,7 +13,14 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Annotated, Any, Callable
 
-from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    WithJsonSchema,
+    field_validator,
+)
 
 from agent_builder.tools import orders
 from agent_builder.tools.orders import OrderStore
@@ -25,7 +32,12 @@ class ToolArgs(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-OrderId = Annotated[str, Field(min_length=1, max_length=20, description="Order id, for example A100.")]
+# Text arguments are stripped before the length check, so "   " is empty.
+OrderId = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=20),
+    Field(description="Order id, for example A100."),
+]
 
 # The model sees a plain JSON number. We parse it into a Decimal so that
 # 50.00 and 50.01 land on the right sides of the ceiling.
@@ -60,7 +72,8 @@ class IssueRefundArgs(ToolArgs):
 class EscalateArgs(ToolArgs):
     reason: Annotated[
         str,
-        Field(min_length=5, max_length=500, description="Why a person needs to take over."),
+        StringConstraints(strip_whitespace=True, min_length=5, max_length=500),
+        Field(description="Why a person needs to take over."),
     ]
 
 

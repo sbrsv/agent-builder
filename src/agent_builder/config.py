@@ -26,6 +26,8 @@ MAX_OUTPUT_TOKENS = 16000
 DEFAULT_PROVIDER = "anthropic"
 DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_EFFORT = "medium"
+# Empty is allowed and means the setting is left out of the request.
+ALLOWED_EFFORTS = ("", "low", "medium", "high", "xhigh", "max")
 DEFAULT_LLM_TIMEOUT_SECONDS = 30.0
 DEFAULT_RUN_DEADLINE_SECONDS = 90.0
 
@@ -82,6 +84,11 @@ def load_settings() -> Settings:
         known = ", ".join(sorted(API_KEY_ENV))
         raise ConfigError(f"LLM_PROVIDER must be one of: {known}. Got {provider!r}.")
 
+    effort = os.environ.get("LLM_EFFORT", DEFAULT_EFFORT).strip().lower()
+    if effort not in ALLOWED_EFFORTS:
+        allowed = ", ".join(level for level in ALLOWED_EFFORTS if level)
+        raise ConfigError(f"LLM_EFFORT must be one of: {allowed}. Got {effort!r}.")
+
     return Settings(
         provider=provider,
         model=os.environ.get("LLM_MODEL", DEFAULT_MODEL).strip(),
@@ -91,6 +98,6 @@ def load_settings() -> Settings:
         run_deadline_seconds=_positive_float(
             "RUN_DEADLINE_SECONDS", DEFAULT_RUN_DEADLINE_SECONDS
         ),
-        effort=os.environ.get("LLM_EFFORT", DEFAULT_EFFORT).strip().lower(),
+        effort=effort,
         api_key=os.environ.get(API_KEY_ENV[provider]) or None,
     )

@@ -60,11 +60,23 @@ def test_malformed_refund_arguments_are_rejected(raw):
         get_tool("issue_refund").parse_args(raw)
 
 
-def test_escalation_needs_a_real_reason():
+@pytest.mark.parametrize("reason", ["x", "", "      ", "\n" * 6])
+def test_escalation_needs_a_real_reason(reason):
     tool = get_tool("escalate_to_human")
     with pytest.raises(ValidationError):
-        tool.parse_args({"reason": "x"})
+        tool.parse_args({"reason": reason})
+
+
+def test_escalation_keeps_a_good_reason():
+    tool = get_tool("escalate_to_human")
     assert tool.parse_args({"reason": "Customer wants $200"}).reason == "Customer wants $200"
+
+
+def test_blank_order_ids_are_rejected_and_padding_is_removed():
+    tool = get_tool("get_order")
+    with pytest.raises(ValidationError):
+        tool.parse_args({"order_id": "   "})
+    assert tool.parse_args({"order_id": " A100\n"}).order_id == "A100"
 
 
 def test_handlers_run_with_parsed_arguments():
